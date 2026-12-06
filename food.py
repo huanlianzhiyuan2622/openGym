@@ -19,7 +19,8 @@ def summary(db, day):
         if items:
             html += f'<h3>{meal} · {sum(r["kcal"] for r in items):g} kcal</h3>'
         for r in items:
-            html += f'<div class="row"><strong>{escape(r["name"])} · {escape(r["portion"])}</strong>{r["kcal"]:g} kcal{controls("food",day,r["id"])}</div>'
+            portion = r["portion"] or (f'{r["grams"]:g} 克' if r["grams"] is not None else '')
+            html += f'<div class="row"><strong>{escape(r["name"])} {escape(portion)}</strong>{r["kcal"]:g} kcal{controls("food",day,r["id"])}</div>'
     return html + '</section>'
 
 
@@ -50,7 +51,6 @@ def save(db, day, p):
     if p['mode'][0] == '按克换算':
         grams, density = number(p['grams'][0]), number(p['density'][0])
         kcal = round(grams*density/100, 3)
-        portion = portion or f'{grams:g} 克'
     else:
         kcal = number(p['kcal'][0])
     values = (meal,name,portion,grams,density,kcal,day)
