@@ -1,31 +1,29 @@
 # OpenGym · 训练手记
 
-手机优先的个人健身日志，支持签到、饮食热量、动作查询、逐组训练记录及周统计。需求见 [需求分析](docs/requirements.md)。
+个人健身日志，支持签到、饮食热量、动作查询、训练记录和周统计。见[需求分析](docs/requirements.md)。
 
-## 在电脑上运行
-安装 Python 3.8 或以上版本，在仓库根目录执行：
+## 在 IntelliJ IDEA 运行
+打开项目根目录并导入 pom.xml。选择 JDK 17 或更高版本，等待 Maven 同步完成。选择共享运行配置 OpenGym，或点击 OpenGymApplication.main 旁的运行按钮。浏览器访问 http://127.0.0.1:8000 。端口 8000 每次仅运行一个实例。
 
-```sh
-python app.py
-```
-
-打开 http://127.0.0.1:8000 。仅使用 Python 标准库。首次启动自动创建 data/opengym.db 并导入 exercises.tsv 中的动作；重启继续使用原数据库。
-
-## 在手机上使用
-手机与电脑连接同一可信 Wi-Fi，在电脑执行：
+## 命令行
+在仓库根目录执行：
 
 ```sh
-python app.py --host 0.0.0.0 --port 8000
+mvn clean package
+java -jar target/opengym-0.1.0.jar
 ```
 
-Windows 上用 ipconfig 查看无线网卡的 IPv4 地址，手机打开 http://电脑局域网地址:8000 。如防火墙提示，允许专用网络访问。此模式无账号，同一网络中能访问端口的人都能编辑日志。停止服务按 Ctrl+C。备份时先停止服务，再复制 data/opengym.db。
+手机和电脑连接同一可信 Wi-Fi 时，可在启动参数中添加 `--server.address=0.0.0.0`，手机打开 http://电脑局域网地址:8000 。此模式允许能访问该端口的人编辑日志。
+
+## 数据与源码
+Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚本、动作种子数据和网页资源。首次运行自动建立 data/opengym.db，已有数据库继续使用。备份时停止服务后复制此文件。
 
 ## 发布源码
-在 GitHub 新建空仓库，然后在本项目目录运行以下命令（替换仓库地址）：
+在 GitHub 创建空仓库，替换地址并执行：
 
 ```sh
 git remote add origin https://github.com/YOUR-NAME/openGym.git
 git push -u origin main
 ```
 
-个人数据库排除在 Git 外。克隆后按上述启动步骤即可获得空白日志。
+个人日志及本机 IDE 状态已从 Git 排除，.run 目录包含项目共享运行配置。
