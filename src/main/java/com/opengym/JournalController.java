@@ -35,7 +35,7 @@ public class JournalController {
 
     @GetMapping("/api/library") @ResponseBody
     List<Map<String,Object>> library() {
-        return db.queryForList("SELECT rowid AS id,* FROM exercises ORDER BY rowid");
+        return db.queryForList("SELECT * FROM exercises ORDER BY id");
     }
 
     @GetMapping("/api/history") @ResponseBody
@@ -59,7 +59,7 @@ public class JournalController {
         String id = p.getFirst("id");
         switch (request.getServletPath()) {
             case "/check" -> {
-                if ("1".equals(p.getFirst("value"))) db.update("INSERT OR IGNORE INTO checkins VALUES(?)",d);
+                if ("1".equals(p.getFirst("value"))) db.update("INSERT INTO checkins VALUES(?) ON DUPLICATE KEY UPDATE day=checkins.day",d);
                 else db.update("DELETE FROM checkins WHERE day=?",d);
             }
             case "/food/delete" -> db.update("DELETE FROM foods WHERE day=? AND id=?",d,id);
@@ -102,7 +102,7 @@ public class JournalController {
     }
 
     private void saveTraining(MultiValueMap<String,String> p,String day,String id) {
-        var exercises=db.queryForList("SELECT name,kind FROM exercises WHERE rowid=?",p.getFirst("exercise"));
+        var exercises=db.queryForList("SELECT name,kind FROM exercises WHERE id=?",p.getFirst("exercise"));
         if (exercises.isEmpty()) throw invalid("动作");
         var exercise=exercises.get(0);
         boolean cardio="有氧".equals(exercise.get("kind"));
@@ -110,7 +110,7 @@ public class JournalController {
         if (cardio && minutes<=0) throw invalid("时长");
         if (id==null || id.isBlank()) {
             db.update("INSERT INTO workouts(day,name,minutes) VALUES(?,?,?)",day,exercise.get("name"),minutes);
-            id=db.queryForObject("SELECT last_insert_rowid()",String.class);
+            id=db.queryForObject("SELECT LAST_INSERT_ID()",String.class);
         } else {
             if (db.update("UPDATE workouts SET name=?,minutes=? WHERE day=? AND id=?",exercise.get("name"),minutes,day,id)==0)
                 throw new ResponseStatusException(NOT_FOUND);

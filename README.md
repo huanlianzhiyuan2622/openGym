@@ -16,7 +16,7 @@ java -jar target/opengym-0.1.0.jar
 手机和电脑连接同一可信 Wi-Fi 时，可在启动参数中添加 `--server.address=0.0.0.0`，手机打开 http://电脑局域网地址:8000 。此模式允许能访问该端口的人编辑日志。
 
 ## 数据与源码
-Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚本、动作种子数据和网页资源。首次运行自动建立 data/opengym.db，已有数据库继续使用。备份时停止服务后复制此文件。
+Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚本、动作种子数据和网页资源。默认连接本机 MySQL 的 opengym 库。启动前创建该库，在项目根目录的 .env 中设置 spring.datasource.password，默认账号为 opengym。启动时自动建表并补齐动作库。可使用 mysqldump 备份。
 
 ## 发布源码
 在 GitHub 创建空仓库，替换地址并执行：
