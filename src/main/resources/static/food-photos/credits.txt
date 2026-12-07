@@ -1,0 +1,24 @@
+Fruits-360 · Mihai Oltean · https://mihaioltean.github.io
+原始照片与本项目缩放版均按 CC BY-SA 4.0 授权：https://creativecommons.org/licenses/by-sa/4.0/
+上游许可：https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/LICENSE
+
+167755 · Raspberry 2 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Raspberry%202/r0_0.jpg
+167762 · Strawberry 2 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Strawberry%202/r0_0.jpg
+168153 · Kiwi 3 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Kiwi%203/r0_0.jpg
+168409 · Cucumber 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Cucumber%201/r0_0.jpg
+169097 · Orange 2 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Orange%202/r0_0.jpg
+169118 · Pear common 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Pear%20common%201/r0_0.jpg
+169230 · garlic bulb 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/garlic%20bulb%201/r0_0.jpg
+169231 · Ginger 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Ginger%201/r0_0.jpg
+169291 · Zucchini Green 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Zucchini%20Green%201/r1_0.jpg
+169926 · Papaya 2 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Papaya%202/r0_0.jpg
+169975 · cabbage_white_1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/cabbage_white_1/r0_0.jpg
+169977 · Cabbage red 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Cabbage%20red%201/r1_0.jpg
+170000 · Onion 2 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Onion%202/r0_0.jpg
+170393 · Carrot 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Carrot%201/r0_0.jpg
+170457 · Tomato 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Tomato%201/r0_0.jpg
+171688 · Apple Braeburn 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Apple%20Braeburn%201/r0_0.jpg
+171705 · Avocado Green 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Avocado%20Green%201/r0_0.jpg
+171719 · Cherry 3 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Cherry%203/r0_0.jpg
+173946 · Blackberry 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Blackberry%201/r0_0.jpg
+174683 · Grape 1 · https://github.com/fruits-360/fruits-360-original-size/blob/d08d3d5b1abfdace697870b0f6aeee0a4edb74b4/Training/Grape%201/r0_0.jpg
