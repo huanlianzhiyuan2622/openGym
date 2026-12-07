@@ -18,7 +18,7 @@ java -jar target/opengym-0.1.0.jar
 ## 数据与源码
 Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚本、动作种子数据和网页资源。默认连接本机 MySQL 的 opengym 库。启动前创建该库，在项目根目录的 .env 中设置 spring.datasource.password，默认账号为 opengym。启动时自动建表并补齐动作库。可使用 mysqldump 备份。
 
-## 发布源码
+## 食物数据与照片
 
 饮食目录使用 USDA FoodData Central 的 SR Legacy（2018 年 4 月）数据，单位为每 100 克可食部分的千卡。food-catalog.tsv 第一列为可在 FoodData Central 查询的 FDC ID，末列保留英文原始条目。每条饮食日志保存录入时的名称和热量密度。[数据下载](https://fdc.nal.usda.gov/download-datasets/) · [CC0 数据许可](https://fdc.nal.usda.gov/api-guide/)
 
