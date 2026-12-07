@@ -43,6 +43,30 @@ opengym.auth.sms.webhook-token=replace-me
 
 浏览器默认使用 Cookie。API 客户端可在登录请求加上 `?bearer=true` 获取响应中的 `token`，后续请求使用 `Authorization: Bearer <token>`。第一个拦截器读取 Token、恢复用户身份并续期，第二个拦截器对受保护的接口检查登录状态。
 
+### 升级已有数据库
+
+新安装会直接创建带 `user_id` 的日志表。已有数据库在启动时会补齐旧表结构。如果应用账号缺少 `ALTER` 权限，请停止 OpenGym，在 IntelliJ IDEA 的 **Database** 工具窗口用 MySQL 管理员账号打开 SQL 控制台，选中应用连接的库后执行下列查询。默认库名为 `opengym`。
+
+```sql
+SELECT TABLE_NAME, COUNT(CASE WHEN COLUMN_NAME = 'user_id' THEN 1 END) AS has_user_id
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME IN ('checkins', 'foods', 'workouts')
+GROUP BY TABLE_NAME;
+```
+
+只执行查询结果中 `has_user_id` 为 `0` 的表对应的语句。执行完后用原来的应用账号重新启动 OpenGym。
+
+```sql
+ALTER TABLE checkins
+    ADD COLUMN user_id BIGINT NOT NULL DEFAULT 0,
+    DROP PRIMARY KEY, ADD PRIMARY KEY (user_id, day);
+ALTER TABLE foods
+    ADD COLUMN user_id BIGINT NOT NULL DEFAULT 0, ADD INDEX (user_id, day);
+ALTER TABLE workouts
+    ADD COLUMN user_id BIGINT NOT NULL DEFAULT 0, ADD INDEX (user_id, day);
+```
+
 ### 接管升级前的日志
 
 升级保留旧签到、饮食和训练记录，并标记 `user_id=0`。旧记录在指定账号前对所有登录用户隐藏。先备份数据库，让目标账号完成首次登录，再由数据库管理员执行下列语句，将手机号替换为目标账号的实际号码。确认查询得到账号 ID 后再继续。若目标账号当天已签到，则合并为一次签到。

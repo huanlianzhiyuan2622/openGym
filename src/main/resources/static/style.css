@@ -8,6 +8,8 @@
 .catalog-filters {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 button:disabled {opacity:.55;cursor:default}
 [hidden] {display:none !important}
+.main-nav{display:grid;grid-template-columns:1fr 1fr 1.18fr 1fr 1fr;gap:8px;align-items:center;border:0;margin:20px 0}.main-nav a{justify-content:center;text-decoration:none;border-radius:12px;min-height:48px;background:#e7eadf;color:#294536}.main-nav .training-nav{min-height:58px;background:#193c2d;color:#d5f58b;font-size:19px;box-shadow:0 5px 14px #193c2d30}.inline-form{display:flex;gap:8px}.inline-form input{flex:1;min-width:0}.check-button{min-width:44px}.secondary-button{background:#fff;color:#28553f}.done{text-decoration:line-through;color:#829086}.feedback{background:#193c2d}.marked{background:#e4f3c6;border-radius:8px}.plan-day{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border-top:1px solid #d6dccf;padding-top:10px;margin-top:10px}
+@media(max-width:520px){.main-nav{gap:4px}.main-nav a{font-size:14px;min-height:46px}.main-nav .training-nav{font-size:16px;min-height:54px}.plan-day{grid-template-columns:1fr}.inline-form{flex-wrap:wrap}.inline-form input{flex-basis:100%}}
 .login-page {max-width:500px}
 .login-page .secondary {background:#fff;color:#28553f}
 #account summary {cursor:pointer;min-height:44px;padding-block:8px}

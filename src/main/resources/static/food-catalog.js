@@ -1,4 +1,8 @@
 async function catalogForm(foods, entry) {
+  const requestedMeal = params.get('meal');
+  const hour = new Date().getHours();
+  const suggestedMeal = hour < 11 ? '早餐' : hour < 17 ? '午餐' : '晚餐';
+  const initialMeal = entry.meal || (meals.includes(requestedMeal) ? requestedMeal : suggestedMeal);
   const previous = entry.catalog_id ? {id:entry.catalog_id,name:entry.name,density:entry.density} : null;
   let selected = previous;
   let page = 0;
@@ -6,7 +10,7 @@ async function catalogForm(foods, entry) {
   let matches = [];
   let saving = false;
   view.innerHTML = `<section><small>${esc(day)}</small><h1>记录饮食</h1>
-    <label>餐次<select id="meal">${options(meals,entry.meal || params.get('meal'))}</select></label>
+    <label>餐次<select id="meal">${options(meals,initialMeal)}</select></label>
     <p id="totals"></p><div class="catalog-filters"><label>食物名称<input maxlength="100" value="${esc(entry.name)}" autocomplete="off" type="search" id="query" placeholder="米饭、土豆、鸡胸肉…"></label>
     <label>分类<select id="category"><option value="">全部</option></select></label></div>
     <div id="suggestions" hidden><div id="results" class="food-results"></div><div class="row"><button id="prev" type="button">上一页</button><span id="pages"></span><button id="next" type="button">下一页</button></div>
