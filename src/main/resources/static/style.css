@@ -7,3 +7,8 @@
 .food-option small {display:block}
 .catalog-filters {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 button:disabled {opacity:.55;cursor:default}
+[hidden] {display:none !important}
+.login-page {max-width:500px}
+.login-page .secondary {background:#fff;color:#28553f}
+#account summary {cursor:pointer;min-height:44px;padding-block:8px}
+#initialPassword {margin-bottom:12px}

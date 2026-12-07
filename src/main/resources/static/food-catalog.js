@@ -1,5 +1,5 @@
 async function catalogForm(foods, entry) {
-  const previous = entry.id ? {id:entry.catalog_id,name:entry.name,density:entry.density} : null;
+  const previous = entry.catalog_id ? {id:entry.catalog_id,name:entry.name,density:entry.density} : null;
   let selected = previous;
   let page = 0;
   let generation = 0;
@@ -7,29 +7,31 @@ async function catalogForm(foods, entry) {
   let saving = false;
   view.innerHTML = `<section><small>${esc(day)}</small><h1>记录饮食</h1>
     <label>餐次<select id="meal">${options(meals,entry.meal || params.get('meal'))}</select></label>
-    <p id="totals"></p><div class="catalog-filters"><label>查找食物<input type="search" id="query" placeholder="米饭、土豆、鸡胸肉…"></label>
+    <p id="totals"></p><div class="catalog-filters"><label>食物名称<input maxlength="100" value="${esc(entry.name)}" autocomplete="off" type="search" id="query" placeholder="米饭、土豆、鸡胸肉…"></label>
     <label>分类<select id="category"><option value="">全部</option></select></label></div>
-    <div id="results" class="food-results"></div><div class="row"><button id="prev" type="button">上一页</button><span id="pages"></span><button id="next" type="button">下一页</button></div>
-    <a id="manual" class="action">手动录入其他食物</a></section>
-    <section><h2 id="selection"></h2><form id="entry"><label>可食部分重量（克）<input id="grams" type="number" min="0.001" max="1000000" step="any" required value="${esc(entry.grams)}"></label>
+    <div id="suggestions" hidden><div id="results" class="food-results"></div><div class="row"><button id="prev" type="button">上一页</button><span id="pages"></span><button id="next" type="button">下一页</button></div>
+    </div></section>
+    <section><form id="entry"><label>每 100 克热量（kcal）<input id="density" type="number" min="0" max="1000000" step="any" required value="${esc(entry.density)}"></label><label>可食部分重量（克）<input id="grams" type="number" min="0.001" max="1000000" step="any" required value="${esc(entry.grams)}"></label>
     <p id="preview" class="metric"></p><button value="continue">保存并继续添加</button> <button value="day">保存并查看当天</button>
     <p role="status" id="message"></p></form></section><small><a href="/food-photos/credits.txt">照片来源与许可</a> · <a href="https://fdc.nal.usda.gov/">USDA 食物成分数据</a></small>`;
   const el = id => document.getElementById(id);
   function totals() {
     el('totals').textContent = '当餐 '+sum(foods.filter(f=>f.meal===el('meal').value))+' kcal · 当天 '+sum(foods)+' kcal';
-    el('manual').href=url('/food',{manual:1,meal:el('meal').value});
   }
   function preview() {
     const grams = el('grams').valueAsNumber;
-    el('selection').textContent = selected ? selected.name+' · '+selected.density+' kcal/100 克' : '选择食物后填写重量';
-    el('preview').textContent = selected && grams>0 ? +(grams*selected.density/100).toFixed(3)+' kcal' : '— kcal';
-    el('entry').querySelectorAll('button').forEach(b=>b.disabled=saving || !selected);
+    const density = el('density').valueAsNumber;
+    el('density').readOnly = Boolean(selected);
+    el('preview').textContent = Number.isFinite(density) && grams>0 ? +(grams*density/100).toFixed(3)+' kcal' : '— kcal';
+    el('entry').querySelectorAll('button').forEach(b=>b.disabled=saving || !el('query').value.trim());
   }
   async function search() {
     const version=++generation;
     const args=new URLSearchParams({q:el('query').value.trim(),category:el('category').value,page});
+    el('results').replaceChildren();
     try {
       const response=await fetch('/api/foods?'+args);
+      if (response.status===401) {location.assign(loginPage());return;}
       if (!response.ok) throw Error();
       const data=await response.json();
       if (version!==generation) return;
@@ -49,25 +51,43 @@ async function catalogForm(foods, entry) {
     if (!card || saving) return;
     const food=matches[Number(card.dataset.index)];
     selected=previous?.id===food.id ? previous : food;
-    el('results').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
+    generation++;
+    el('query').value=selected.name;
+    el('density').value=selected.density;
+    el('suggestions').hidden=true;
     preview();
     el('grams').focus();
   };
-  el('query').oninput=el('category').onchange=()=>{page=0;search();};
+  function showMatches() {
+    page=0;
+    el('suggestions').hidden=false;
+    search();
+  }
+  el('query').oninput=()=>{
+    selected=null;
+    el('density').value='';
+    preview();
+    if (el('query').value.trim()) showMatches();
+    else { generation++; el('suggestions').hidden=true; }
+  };
+  el('category').onchange=showMatches;
+  el('density').oninput=preview;
   el('prev').onclick=()=>{page--;search();};
   el('next').onclick=()=>{page++;search();};
   el('meal').onchange=totals;
   el('grams').oninput=preview;
   el('entry').onsubmit=async event=>{
     event.preventDefault();
-    if (!selected || saving) return;
+    if (!el('query').value.trim() || saving) return;
     const more=event.submitter?.value==='continue';
     const meal=el('meal').value;
-    const payload={id:entry.id,day,meal,catalogId:selected.id,grams:el('grams').value};
+    const payload={id:entry.id,day,meal,catalogId:selected?.id,grams:el('grams').value};
     saving=true;
     preview();
     try {
-      const response=await fetch('/api/food-entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const response=selected ? await fetch('/api/food-entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}) :
+        await fetch('/food/save',{method:'POST',body:new URLSearchParams({day,meal,id:entry.id || '',name:el('query').value.trim(),grams:el('grams').value,density:el('density').value,portion:entry.portion || ''})});
+      if (response.status===401) {location.assign(loginPage());return;}
       if (!response.ok) throw Error();
       if (!more) {location.assign(url('/'));return;}
       location.assign(url('/food',{meal,saved:1}));
@@ -80,5 +100,4 @@ async function catalogForm(foods, entry) {
   if (params.get('saved')==='1') el('message').textContent='上一条已保存，可继续添加。';
   totals();
   preview();
-  await search();
 }

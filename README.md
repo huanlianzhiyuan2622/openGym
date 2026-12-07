@@ -13,7 +13,53 @@ mvn clean package
 java -jar target/opengym-0.1.0.jar
 ```
 
-手机和电脑连接同一可信 Wi-Fi 时，可在启动参数中添加 `--server.address=0.0.0.0`，手机打开 http://电脑局域网地址:8000 。此模式允许能访问该端口的人编辑日志。
+手机和电脑连接同一可信 Wi-Fi 时，可在启动参数中添加 `--server.address=0.0.0.0`，手机打开 http://电脑局域网地址:8000 。对外提供服务时使用 HTTPS，并设置 `opengym.auth.secure-cookie=true`。如果由反向代理终结 HTTPS，限制应用端口仅供代理访问，由代理覆盖客户端传入的转发头，再设置 `server.forward-headers-strategy=framework`。
+
+## 登录配置
+
+登录需要 Redis 6.2 或更高版本。默认连接 `localhost:6379`。可在项目根目录的 `.env` 里设置 `spring.data.redis.host`、`spring.data.redis.port` 和 `spring.data.redis.password`。
+
+短信生产环境在 `.env` 中配置以下两项，并接入你的短信网关。OpenGym 向该 HTTPS 地址发送 JSON POST，请求头为 `Authorization: Bearer <访问令牌>`，请求体为 `{"phone":"+8613800000000","code":"123456"}`。网关接受发送请求后返回 HTTP 2xx。网关负责选择供应商和短信模板。
+
+```properties
+opengym.auth.sms.webhook-url=https://sms.example.com/send
+opengym.auth.sms.webhook-token=replace-me
+```
+
+本机开发可设置 `opengym.auth.sms.log-codes=true`，从应用日志读取验证码。生产环境保持该配置关闭。手机号当前接受中国大陆号码，可输入 11 位号码或带 `+86` 的号码。
+
+首次用短信验证码登录会创建账号。登录后在「账号」里可设置初始密码，此后可选择手机号与密码登录。验证码 5 分钟有效，可使用一次，输错 5 次失效。同一手机号需间隔 60 秒再获取验证码。Token 通过 HttpOnly Cookie 保存，连续 30 分钟未访问需重新登录。退出登录会撤销当前 Token。
+
+### 登录 API
+
+| 方法 | 路径 | 请求 |
+| --- | --- | --- |
+| POST | `/api/auth/sms/send` | JSON `phone` |
+| POST | `/api/auth/login/sms` | JSON `phone`、`code` |
+| POST | `/api/auth/login/password` | JSON `phone`、`password` |
+| GET | `/api/auth/me` | 查询当前账号 |
+| POST | `/api/auth/password` | JSON `password`，为当前账号设置初始密码 |
+| POST | `/api/auth/logout` | 撤销当前登录 |
+
+浏览器默认使用 Cookie。API 客户端可在登录请求加上 `?bearer=true` 获取响应中的 `token`，后续请求使用 `Authorization: Bearer <token>`。第一个拦截器读取 Token、恢复用户身份并续期，第二个拦截器对受保护的接口检查登录状态。
+
+### 接管升级前的日志
+
+升级保留旧签到、饮食和训练记录，并标记 `user_id=0`。旧记录在指定账号前对所有登录用户隐藏。先备份数据库，让目标账号完成首次登录，再由数据库管理员执行下列语句，将手机号替换为目标账号的实际号码。确认查询得到账号 ID 后再继续。若目标账号当天已签到，则合并为一次签到。
+
+```sql
+SET @owner_id = (SELECT id FROM users WHERE phone = '+8613800000000');
+SELECT @owner_id;
+
+START TRANSACTION;
+INSERT INTO checkins(day, user_id)
+SELECT day, @owner_id FROM checkins WHERE user_id = 0 AND @owner_id IS NOT NULL
+ON DUPLICATE KEY UPDATE user_id = @owner_id;
+DELETE FROM checkins WHERE user_id = 0 AND @owner_id IS NOT NULL;
+UPDATE foods SET user_id = @owner_id WHERE user_id = 0 AND @owner_id IS NOT NULL;
+UPDATE workouts SET user_id = @owner_id WHERE user_id = 0 AND @owner_id IS NOT NULL;
+COMMIT;
+```
 
 ## 数据与源码
 Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚本、动作种子数据和网页资源。默认连接本机 MySQL 的 opengym 库。启动前创建该库，在项目根目录的 .env 中设置 spring.datasource.password，默认账号为 opengym。启动时自动建表并补齐动作库。可使用 mysqldump 备份。

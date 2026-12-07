@@ -19,6 +19,11 @@ function hidden(id='') {
 }
 async function read(path) {
   const response = await fetch(url('/api/'+path));
+  if (response.status === 401) {
+    const error = new Error('登录已过期。');
+    error.status = 401;
+    throw error;
+  }
   if (!response.ok) throw Error('读取失败，请检查日期并刷新页面。');
   return response.json();
 }
@@ -55,42 +60,7 @@ function field(label,key,value,attrs='') {
 const numeric='type="number" step="any" min="0" max="1000000"';
 async function foodForm() {
   const {foods}=await read('day');
-  const r=edited(foods);
-  if (r.catalog_id || (!r.id && !params.has('manual'))) {
-    return catalogForm(foods, r);
-  }
-  view.innerHTML=`<section><small>${esc(day)}</small><h1>记录饮食</h1><form method="post" action="/food/save">${hidden(r.id)}
-    <label>餐次<select name="meal">${options(meals,r.meal || params.get('meal'))}</select></label>${field('食物名称','name',r.name,'required maxlength="100"')}${field('份量描述（如一碗）','portion',r.portion)}
-    <label>计算方式<select name="mode">${options(['整份热量','按克换算'],r.grams!=null?'按克换算':'整份热量')}</select></label>
-    <div id="direct">${field('整份热量（kcal）','kcal',r.kcal,numeric+' required')}</div>
-    <div id="weight">${field('重量（克）','grams',r.grams,numeric+' required')}${field('每 100 克热量（kcal）','density',r.density,numeric+' required')}</div>
-    <button value="continue">保存并继续添加</button> <button value="day">保存并查看当天</button><p role="status"></p></form></section>`;
-  const mode=view.querySelector('[name=mode]');
-  function toggle() {
-    for (const [i,id] of ['direct','weight'].entries()) {
-      const group=document.getElementById(id);
-      group.hidden=i!==mode.selectedIndex;
-      group.querySelectorAll('input').forEach(input=>input.disabled=group.hidden);
-    }
-  }
-  mode.onchange=toggle;
-  toggle();
-  const form=view.querySelector('form');
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    const more=event.submitter?.value==='continue';
-    const data=new URLSearchParams(new FormData(form));
-    const buttons=form.querySelectorAll('button');
-    buttons.forEach(button=>button.disabled=true);
-    try {
-      const response=await fetch(form.action,{method:'POST',body:data,redirect:'manual'});
-      if(response.type!=='opaqueredirect' && !response.ok) throw Error();
-      location.assign(more?url('/food',{meal:data.get('meal')}):url('/'));
-    } catch {
-      form.querySelector('[role=status]').textContent='保存失败，请检查输入和网络后重试。';
-      buttons.forEach(button=>button.disabled=false);
-    }
-  };
+  return catalogForm(foods, edited(foods));
 }
 async function library() {
   const rows=await read('library');
@@ -134,4 +104,7 @@ async function calendar() {
     ${week.map(d=>{const e=data.energy.find(x=>x.day===d);return `<div class="row"><strong>${d.slice(5)}</strong>${e?+e.kcal.toFixed(3)+' kcal':'未记录'}</div>`;}).join('')}</section>`;
 }
 const screens={'/history':calendar,'/library':library,'/training':trainingForm,'/food':foodForm};
-(screens[location.pathname]||home)().catch(error=>view.textContent=error.message);
+loadAccount().then(screens[location.pathname] || home).catch(error => {
+  if (error.status === 401) location.replace(loginPage());
+  else view.textContent = error.message;
+});
