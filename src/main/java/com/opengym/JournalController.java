@@ -30,7 +30,7 @@ public class JournalController {
             row.put("sets", db.queryForList("SELECT reps,kg FROM sets WHERE workout=? ORDER BY seq",row.get("id")));
         }
         return Map.of("checked", db.queryForObject("SELECT count(*) FROM checkins WHERE day=?",Integer.class,d)>0,
-                "foods",db.queryForList("SELECT * FROM foods WHERE day=? ORDER BY id",d),"workouts",workouts);
+                "foods",db.queryForList("SELECT f.id,f.day,f.meal,f.name,f.portion,f.grams,f.density,f.kcal,e.catalog_id FROM foods f LEFT JOIN food_catalog_entries e ON e.food_id=f.id WHERE f.day=? ORDER BY f.id",d),"workouts",workouts);
     }
 
     @GetMapping("/api/library") @ResponseBody

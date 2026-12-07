@@ -38,11 +38,19 @@ public class FoodCatalog implements InitializingBean {
                 SELECT COUNT(*) FROM information_schema.columns
                 WHERE table_schema=DATABASE() AND table_name='foods' AND column_name='catalog_id'
                 """, Integer.class);
-        if (columns == 0) {
-            db.execute("""
-                ALTER TABLE foods ADD COLUMN catalog_id INTEGER,
-                ADD CONSTRAINT fk_foods_catalog FOREIGN KEY (catalog_id) REFERENCES food_catalog(id)
+        db.execute("""
+                CREATE TABLE IF NOT EXISTS food_catalog_entries (
+                    food_id BIGINT PRIMARY KEY,
+                    catalog_id INTEGER NOT NULL,
+                    FOREIGN KEY (food_id) REFERENCES foods(id) ON DELETE CASCADE,
+                    FOREIGN KEY (catalog_id) REFERENCES food_catalog(id))
                 """);
+        if (columns > 0) {
+            db.update("""
+                    INSERT INTO food_catalog_entries(food_id,catalog_id)
+                    SELECT f.id,f.catalog_id FROM foods f LEFT JOIN food_catalog_entries e ON e.food_id=f.id
+                    WHERE f.catalog_id IS NOT NULL AND e.food_id IS NULL
+                    """);
         }
         String upsert = """
                 ON DUPLICATE KEY UPDATE name=VALUES(name), category=VALUES(category),
@@ -81,19 +89,23 @@ public class FoodCatalog implements InitializingBean {
         if (foods.isEmpty()) throw invalid("食物");
         var food = foods.get(0);
         if (entry.id()!=null) {
-            var snapshot = db.queryForList("SELECT name,density FROM foods WHERE id=? AND day=? AND catalog_id=?",entry.id(),day,entry.catalogId());
+            var snapshot = db.queryForList("SELECT f.name,f.density FROM foods f JOIN food_catalog_entries e ON e.food_id=f.id WHERE f.id=? AND f.day=? AND e.catalog_id=?",entry.id(),day,entry.catalogId());
             if (!snapshot.isEmpty()) food = snapshot.get(0);
         }
         String name = food.get("name").toString();
         BigDecimal density = new BigDecimal(food.get("density").toString());
         BigDecimal kcal = grams.multiply(density).movePointLeft(2).setScale(3,RoundingMode.HALF_UP);
-        if (entry.id()==null) {
-            db.update("INSERT INTO foods(day,meal,catalog_id,name,portion,grams,density,kcal) VALUES(?,?,?,?,'',?,?,?)",
-                    day,entry.meal(),entry.catalogId(),name,grams,density,kcal);
-        } else if (db.update("UPDATE foods SET meal=?,catalog_id=?,name=?,portion='',grams=?,density=?,kcal=? WHERE day=? AND id=?",
-                entry.meal(),entry.catalogId(),name,grams,density,kcal,day,entry.id())==0) {
+        Long foodId = entry.id();
+        if (foodId==null) {
+            db.update("INSERT INTO foods(day,meal,name,portion,grams,density,kcal) VALUES(?,?,?,'',?,?,?)",
+                    day,entry.meal(),name,grams,density,kcal);
+            foodId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        } else if (db.update("UPDATE foods SET meal=?,name=?,portion='',grams=?,density=?,kcal=? WHERE day=? AND id=?",
+                entry.meal(),name,grams,density,kcal,day,foodId)==0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        db.update("INSERT INTO food_catalog_entries(food_id,catalog_id) VALUES(?,?) ON DUPLICATE KEY UPDATE catalog_id=VALUES(catalog_id)",
+                foodId, entry.catalogId());
         return db.queryForMap("SELECT SUM(kcal) AS daily, SUM(CASE WHEN meal=? THEN kcal ELSE 0 END) AS subtotal FROM foods WHERE day=?",entry.meal(),day);
     }
 
