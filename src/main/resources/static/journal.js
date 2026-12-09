@@ -14,10 +14,10 @@ function url(path, extra = {}) {
 const meals = ['早餐', '午餐', '晚餐', '加餐'];
 function esc(v) {
   return String(v ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 function options(list, current) {
   return list.map(v => `<option ${v === current ? 'selected' : ''}>${esc(v)}</option>`).join('');
@@ -77,8 +77,8 @@ function home() {
     </div>
       <section id="beginner-equipment-tip" class="beginner-card" aria-labelledby="beginner-equipment-title" hidden>
         <h2 id="beginner-equipment-title">这台器械怎么用？</h2>
-        <p>看看器械正面或侧面的铭牌，把上面的名字输进动作库。比如搜「腿举机」或「Leg Press」，就能找到坐姿腿举的动作步骤。</p>
-        <div class="form-actions"><a class="equipment-link" href="/training#exercise-search">查器械</a><button class="secondary-button" type="button">关闭提示</button></div>
+        <p>拍下器械正面或铭牌，也可以用「腿举机」或「Leg Press」这样的名称查找动作。</p>
+        <div class="form-actions"><a class="equipment-link" href="${esc(url('/training'))}#exercise-photo">查器械</a><button class="secondary-button" type="button">关闭提示</button></div>
       </section>
       ${training.plans.length ? '<section id="planned-training"></section>' : ''}
       <section aria-labelledby="home-training-title">
@@ -248,6 +248,13 @@ function matchesExerciseSearch(row, query) {
     combinedLabels.some(label => normalizeExerciseSearch(label) === query)
   );
 }
+function exerciseCard(row) {
+  return `<article class="journal-exercise">
+    <div class="journal-split"><div><h3>${esc(row.name)}</h3><p class="journal-note">${esc(row.area)} · ${esc(row.gear)}</p></div>
+      <a class="action" href="${esc(url('/training', {exercise: row.id}))}" aria-label="记录${esc(row.name)}">记入训练</a></div>
+    <details><summary>动作说明</summary><dl><dt>起始姿势</dt><dd>${esc(row.posture)}</dd><dt>动作步骤</dt><dd>${esc(row.steps)}</dd><dt>常见错误</dt><dd>${esc(row.mistakes)}</dd></dl></details>
+  </article>`;
+}
 async function library() {
   const rows = await read('library');
   const filter = (key, label) =>
@@ -267,22 +274,18 @@ async function library() {
         <button>查找动作</button>
         ${params.get('q') || params.get('area') || params.get('gear') ? `<a class="action" href="${url(location.pathname)}">清除筛选</a>` : ''}
       </form>
+      ${exercisePhotoLookup()}
     </section>
     <section aria-labelledby="exercise-results-title">
       <div class="journal-split"><h2 id="exercise-results-title">动作库</h2><span class="journal-note">${matches.length} 个动作</span></div>
       ${
-        matches
-          .map(
-            r => `<article class="journal-exercise">
-        <div class="journal-split"><div><h3>${esc(r.name)}</h3><p class="journal-note">${esc(r.area)} · ${esc(r.gear)}</p></div>
-          <a class="action" href="${url('/training', {exercise: r.id})}" aria-label="记录${esc(r.name)}">记入训练</a></div>
-        <details><summary>动作说明</summary><dl><dt>起始姿势</dt><dd>${esc(r.posture)}</dd><dt>动作步骤</dt><dd>${esc(r.steps)}</dd><dt>常见错误</dt><dd>${esc(r.mistakes)}</dd></dl></details>
-      </article>`
-          )
-          .join('') || '<p class="journal-note">未找到匹配动作。试试其他名称，或清除筛选。</p>'
+        matches.map(exerciseCard).join('') ||
+        '<p class="journal-note">未找到匹配动作。试试其他名称，或清除筛选。</p>'
       }
     </section>`;
   if (location.hash === '#exercise-search') document.querySelector('#exercise-search').focus();
+  bindExercisePhotoLookup(rows);
+  if (location.hash === '#exercise-photo') document.querySelector('#exercise-photo summary').focus();
 }
 function profile(user) {
   view.innerHTML = `<div class="journal-title"><h1>个人主页</h1></div>

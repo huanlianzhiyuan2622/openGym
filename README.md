@@ -29,6 +29,19 @@ Android 7.0 及以上可安装。手机和电脑连接同一可信 Wi-Fi 后，�
 
 安装包输出到 `out/OpenGym-android-debug.apk`。脚本使用当前 Windows 用户目录下的 `.android/opengym-debug.jks` 进行测试签名，覆盖安装时使用同一签名。
 
+## 拍照查器械和动作
+
+登录后打开「训练」→「拍照查器械和动作」。可以拍摄器械正面、铭牌或完整训练姿势，也可以选择已有照片。确认预览后点「开始识别」，从候选动作查看说明或记入训练。
+
+使用 OpenAI 时，在项目根目录的 `.env` 添加以下配置，然后重启 OpenGym。
+
+```properties
+opengym.vision.api-key=你的 API Key
+opengym.vision.model=gpt-4.1-mini
+```
+
+也可设置 `opengym.vision.endpoint` 指向自选服务的完整 Chat Completions 地址，并指定支持图像输入和 JSON 输出的模型；无鉴权的本地服务可省略密钥。提交识别时，OpenGym 会把压缩后的照片发送给所配置的服务。OpenGym 不保存照片到训练记录。
+
 ## 登录配置
 
 登录需要 Redis 6.2 或更高版本。默认连接 `localhost:6379`。可在项目根目录的 `.env` 里设置 `spring.data.redis.host`、`spring.data.redis.port` 和 `spring.data.redis.password`。
