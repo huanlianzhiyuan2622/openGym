@@ -1,6 +1,8 @@
 # OpenGym · 训练手记
 
-个人健身日志，支持签到、饮食热量、动作查询、训练记录和周统计。见[需求分析](docs/requirements.md)。
+个人健身日志，支持签到、饮食热量、动作查询、训练计划、逐组训练记录和周统计。见[需求分析](docs/requirements.md)。
+
+在首页的「今日训练计划」选择「开始训练」，填写实际重量、次数或时长。可以跳过未做的动作，至少记录一个动作才能提交。固定周计划按训练日记录完成状态，循环计划完成后在下一个训练日推进。通过「记录」回到当天日志，可以按训练场次查看计划名称、训练日和实练数据。历史场次保留保存时的计划名称和训练日，之后修改或删除计划不会改写它。
 
 ## 在 IntelliJ IDEA 运行
 打开项目根目录并导入 pom.xml。选择 JDK 17 或更高版本，等待 Maven 同步完成。选择共享运行配置 OpenGym，或点击 OpenGymApplication.main 旁的运行按钮。浏览器访问 http://127.0.0.1:8000 。端口 8000 每次仅运行一个实例。
@@ -14,6 +16,18 @@ java -jar target/opengym-0.1.0.jar
 ```
 
 手机和电脑连接同一可信 Wi-Fi 时，可在启动参数中添加 `--server.address=0.0.0.0`，手机打开 http://电脑局域网地址:8000 。对外提供服务时使用 HTTPS，并设置 `opengym.auth.secure-cookie=true`。如果由反向代理终结 HTTPS，限制应用端口仅供代理访问，由代理覆盖客户端传入的转发头，再设置 `server.forward-headers-strategy=framework`。
+
+## Android 测试版
+
+Android 7.0 及以上可安装。手机和电脑连接同一可信 Wi-Fi 后，在 IDEA 停止当前 OpenGym 实例，再运行 **OpenGym LAN**。App 内点「服务器」可输入电脑的局域网 IPv4 地址，例如 `http://192.168.1.10:8000`。如果连不上，可先在手机浏览器测试相同地址。应用与网页共用账号和训练数据，使用时需要连接 OpenGym 服务。
+
+在 Windows 上重新构建测试 APK 时，安装 Android SDK Platform 35 和 Build Tools 35.0.0，并配置 JDK 的 `JAVA_HOME` 和 SDK 的 `ANDROID_HOME`。在仓库根目录用 PowerShell 执行下列命令，将地址替换为实际服务地址。公网服务使用 HTTPS。
+
+```powershell
+.\android\build-apk.ps1 -ServerUrl 'http://192.168.1.10:8000'
+```
+
+安装包输出到 `out/OpenGym-android-debug.apk`。脚本使用当前 Windows 用户目录下的 `.android/opengym-debug.jks` 进行测试签名，覆盖安装时使用同一签名。
 
 ## 登录配置
 
@@ -93,6 +107,10 @@ Java 源码位于 src/main/java/com/opengym。src/main/resources 包含建表脚
 饮食目录使用 USDA FoodData Central 的 SR Legacy（2018 年 4 月）数据，单位为每 100 克可食部分的千卡。food-catalog.tsv 第一列为可在 FoodData Central 查询的 FDC ID，末列保留英文原始条目。每条饮食日志保存录入时的名称和热量密度。[数据下载](https://fdc.nal.usda.gov/download-datasets/) · [CC0 数据许可](https://fdc.nal.usda.gov/api-guide/)
 
 食物实拍图来自 Mihai Oltean 的 Fruits-360，按 CC BY-SA 4.0 提供。食物选择页底部可查看每张照片的原文件链接。[照片署名与许可](src/main/resources/static/food-photos/credits.txt)
+## 动作库来源
+
+器械动作扩充参考 [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) 的动作条目和 [Life Fitness 器械目录](https://support.lifefitness.com/hc/en-us/articles/360043013553-Life-Fitness-Insignia-Series) 的铭牌名称。Free Exercise DB 以 [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md) 发布。OpenGym 使用本地整理的中文动作说明和中英文别名。
+
 ## 发布源码
 
 在 GitHub 创建空仓库，替换地址并执行：
