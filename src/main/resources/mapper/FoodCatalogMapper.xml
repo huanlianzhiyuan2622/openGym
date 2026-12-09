@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opengym.mapper.FoodCatalogMapper">
+    <insert id="upsertSeeds">
+        INSERT INTO food_catalog(id,name,category,aliases,density,image,source_description) VALUES
+        <foreach collection="seeds" item="food" separator=",">
+            (#{food.id},#{food.name},#{food.category},#{food.aliases},#{food.density},
+             #{food.image},#{food.sourceDescription})
+        </foreach>
+        ON DUPLICATE KEY UPDATE name=VALUES(name), category=VALUES(category),
+            aliases=VALUES(aliases), density=VALUES(density), image=VALUES(image),
+            source_description=VALUES(source_description)
+    </insert>
+</mapper>
