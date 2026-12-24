@@ -1,0 +1,120 @@
+.daily-summary dl,
+.badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.daily-summary dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #dee5da;
+  padding-top: 12px;
+}
+
+.daily-summary dl > :last-child {
+  grid-column: span 2;
+}
+
+.daily-summary dt,
+.daily-summary small,
+.badges p,
+.badges small {
+  font-size: 0.8125rem;
+  font-weight: normal;
+  color: #52675a;
+}
+
+.daily-summary dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.daily-summary span,
+#achievement-wall strong {
+  color: #286444;
+  font-size: 0.875rem;
+}
+
+.badges li,
+.unlock-notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f2f4f1;
+}
+
+.badges li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.badges svg {
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  border-radius: 50%;
+  background: #e1e5e0;
+  stroke: #67766c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.badges .earned {
+  background: #edf5e6;
+}
+
+.earned svg {
+  background: #205238;
+  stroke: #fae49c;
+}
+
+.badges p,
+.unlock-notice p {
+  margin: 2px 0;
+}
+
+.badges progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: #286444;
+}
+
+.unlock-notice {
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  background: #205238;
+}
+
+.unlock-notice strong {
+  color: #fae49c;
+}
+
+.unlock-notice button {
+  background: transparent;
+  color: white;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 580px) {
+  .badges {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-summary dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .daily-summary dl > :nth-child(5) {
+    grid-column: span 2;
+  }
+}

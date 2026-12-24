@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java 后端面试 · 40 题</title>
+<style>
+* { box-sizing: border-box }
+body {
+    margin: auto;
+    max-width: 640px;
+    font: 17px/1.7 "Microsoft YaHei", sans-serif;
+    color: #162d40;
+    background: #faf9f4;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+main, section { padding: 22px }
+header, a, b { color: #076758 }
+header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    border-bottom: 2px solid;
+    padding-bottom: 9px;
+}
+a { text-decoration: none }
+nav a {
+    display: block;
+    padding: 9px 0;
+    border-bottom: 1px solid #c4d5cf;
+}
+h1 { line-height: 1.25 }
+b { margin-right: 8px; font-family: monospace }
+summary {
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.5;
+    list-style: none;
+}
+summary::-webkit-details-marker { display: none }
+details { padding: 18px 0 }
+details + details { border-top: 1px solid #c4d5cf }
+p { margin: 12px 0 }
+aside {
+    padding: 10px 13px;
+    background: #e4f1ea;
+    border-left: 3px solid #168475;
+    font-size: 16px;
+}
+@media screen {
+    summary::after { content: ' ＋'; color: #076758 }
+    details[open] summary::after { content: ' －' }
+    nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; font-size: 14px }
+    nav b { margin: 0 }
+}
+@page { size: 420px 788px; margin: 0 }
+@media print {
+    main, section { break-after: page }
+    section:last-of-type { break-after: auto }
+    main { padding: 42px 28px }
+    .hint { display: none }
+    nav a { padding: 11px 0 }
+    details { min-height: 347px }
+}
+</style>
+<main id="top">
+<header>OPENGYM　/　面试手册 <span>JAVA 17</span></header>
+<h1>Java 后端面试<br>口述练习 40 题</h1>
+<p>先用 30 秒说清结论和原因，再用绿色框里的例子或边界条件补充回答。</p>
+<p class="hint">点专题跳转，点题目查看答案。</p>
+<nav><a href="#q0"><b>01</b> Java 基础与集合</a>
+<a href="#q6"><b>07</b> 并发与线程池</a>
+<a href="#q12"><b>13</b> JVM 与排查</a>
+<a href="#q16"><b>17</b> Spring 与 MyBatis</a>
+<a href="#q22"><b>23</b> MySQL 与索引</a>
+<a href="#q28"><b>29</b> Redis 与缓存</a>
+<a href="#q32"><b>33</b> 网络与接口</a>
+<a href="#q36"><b>37</b> OpenGym 项目追问</a>
+</nav></main>
+<section id="q0"><header>Java 基础与集合<a href="#top">目录　01 / 20</a></header>
+<details>
+<summary><b>01</b> Java 到底是值传递还是引用传递？</summary>
+<p>始终是值传递。传对象时，形参拿到引用的副本，两个引用最初指向同一个对象。</p>
+<aside>方法里给 list 添加元素，调用方能看到。把形参重新赋成新列表，调用方仍指向原列表。</aside>
+</details>
+<details>
+<summary><b>02</b> == 和 equals 怎么选？</summary>
+<p>基本类型用 == 比较值，对象用 == 比较身份。equals 的含义由类定义，String 按内容比较。</p>
+<aside>两个独立创建的同内容字符串可以 equals 为真、== 为假。允许空值时用 Objects.equals。</aside>
+</details>
+</section>
+<section id="q2"><header>Java 基础与集合<a href="#top">目录　02 / 20</a></header>
+<details>
+<summary><b>03</b> 为什么重写 equals 还要改 hashCode？</summary>
+<p>相等对象必须有相同的哈希值，否则哈希表可能去不同的桶查找，导致明明存过却查不到。</p>
+<aside>哈希值相同也可能只是冲突。作为键的字段入表后别再改，否则同一个对象也可能查找失败。</aside>
+</details>
+<details>
+<summary><b>04</b> HashMap 怎么处理冲突？</summary>
+<p>JDK 17 先用扰动后的哈希值定位桶，再在桶内比较键。冲突项可组成链表，过长时可转成红黑树。</p>
+<aside>向已有 8 个节点的链表追加新键时会尝试树化。表容量小于 64 时优先扩容。</aside>
+</details>
+</section>
+<section id="q4"><header>Java 基础与集合<a href="#top">目录　03 / 20</a></header>
+<details>
+<summary><b>05</b> ArrayList 和 LinkedList 怎么选？</summary>
+<p>常用下标访问和尾部追加时优先选 ArrayList。它按下标读取是 O(1)，尾部追加是均摊 O(1)。</p>
+<aside>链表在已定位节点附近插入很快，但按下标找位置要 O(n)。只做双端队列也可以考虑 ArrayDeque。</aside>
+</details>
+<details>
+<summary><b>06</b> ConcurrentHashMap 为什么能并发写？</summary>
+<p>JDK 17 中，空桶可用 CAS 放入首个节点。非空桶常在桶头加锁并复核，更新不同桶通常能并行。</p>
+<aside>先查再放仍是两个操作。只想在键不存在时写入，用 putIfAbsent，别把两个线程安全调用当成一个原子操作。</aside>
+</details>
+</section>
+<section id="q6"><header>并发与线程池<a href="#top">目录　04 / 20</a></header>
+<details>
+<summary><b>07</b> volatile 能保证什么？</summary>
+<p>它保证可见性并约束指令重排。一个线程写入 volatile 变量，后续读取它的线程能看到写入前的相关操作。</p>
+<aside>两个线程都读到 5，再各自写回 6，就丢了一次加法。计数可用 AtomicInteger 的 incrementAndGet。</aside>
+</details>
+<details>
+<summary><b>08</b> synchronized 和 ReentrantLock 怎么选？</summary>
+<p>两者都是可重入互斥锁。简单临界区用 synchronized，离开作用域自动释放。需要限时获取或可中断等待时用后者。</p>
+<aside>显式锁成功获取后，在 finally 里释放。tryLock 返回 false 时不能解锁。</aside>
+</details>
+</section>
+<section id="q8"><header>并发与线程池<a href="#top">目录　05 / 20</a></header>
+<details>
+<summary><b>09</b> CAS 为什么会有 ABA 问题？</summary>
+<p>CAS 比较当前位置的值和期望值，相等才更新。值从 A 变成 B 又回到 A，单看最终值就发现不了中间变化。</p>
+<aside>业务关心变化历史时，可以连同版本号一起比较。每次修改都推进版本，旧版本的更新就会失败。</aside>
+</details>
+<details>
+<summary><b>10</b> 线程池收到任务后怎么处理？</summary>
+<p>常规流程是先补到核心线程数，再尝试入队。队列满了才继续扩到最大线程数，再放不下就触发拒绝策略。</p>
+<aside>核心 2、最大 4、队列 3，任务都不结束时，第 3 到 5 个排队，第 6、7 个增开线程，第 8 个被拒绝。</aside>
+</details>
+</section>
+<section id="q10"><header>并发与线程池<a href="#top">目录　06 / 20</a></header>
+<details>
+<summary><b>11</b> 线程池大小怎么定？</summary>
+<p>先看任务消耗。计算密集型从可用 CPU 核数附近试起，等待较多时可以提高并发，同时受连接池和下游容量约束。</p>
+<aside>压测时一起看排队时间、吞吐量和 P99 延迟。数据库连接已耗尽时，加线程可能只会增加等待。</aside>
+</details>
+<details>
+<summary><b>12</b> ThreadLocal 为什么要 remove？</summary>
+<p>值放在线程自己的映射表里。线程池会复用线程，前一个请求留下的用户信息可能被下一个请求读到。</p>
+<aside>键是弱引用，值仍可能被线程持有。请求结束时在 finally 里清理，异常路径也要执行。</aside>
+</details>
+</section>
+<section id="q12"><header>JVM 与排查<a href="#top">目录　07 / 20</a></header>
+<details>
+<summary><b>13</b> 堆、虚拟机栈和元空间怎么分？</summary>
+<p>堆通常存对象和数组。每个线程有自己的虚拟机栈，方法调用对应栈帧。HotSpot 的元空间主要存类元数据，使用本地内存。</p>
+<aside>局部变量可以是栈帧里的引用，它指向的对象通常在堆里。递归太深先看栈，长寿命集合持续增长先看堆。</aside>
+</details>
+<details>
+<summary><b>14</b> GC 怎么判断对象能不能回收？</summary>
+<p>从 GC Roots 出发沿引用关系查找。只考虑强引用时，从根到达不了的对象就有机会被回收。根包括活跃栈帧中的引用等。</p>
+<aside>两个对象互相引用，外面再也访问不到它们，依然可以回收。静态集合一直持有它们时则要检查清理逻辑。</aside>
+</details>
+</section>
+<section id="q14"><header>JVM 与排查<a href="#top">目录　08 / 20</a></header>
+<details>
+<summary><b>15</b> G1 为什么要划分 Region？</summary>
+<p>G1 把堆切成多个区域，按回收收益和预计耗时选择一批区域，把存活对象复制出去，再整体释放原区域。</p>
+<aside>停顿目标是调度依据，无法保证每次都达标。存活对象多、复制成本高时，也可能出现长停顿。</aside>
+</details>
+<details>
+<summary><b>16</b> 线上频繁 Full GC 怎么排查？</summary>
+<p>先对齐 GC 日志、请求量和延迟，观察触发原因、回收耗时及回收后的堆占用，再决定查分配速率还是对象滞留。</p>
+<aside>如果相同负载下回收后的占用持续抬升，比较对象直方图，再用堆转储看谁持有大对象。采集前评估停顿和磁盘空间。</aside>
+</details>
+</section>
+<section id="q16"><header>Spring 与 MyBatis<a href="#top">目录　09 / 20</a></header>
+<details>
+<summary><b>17</b> IoC 和依赖注入是什么关系？</summary>
+<p>IoC 指对象的创建和依赖装配交给容器。依赖注入是实现方式，例如 Spring 创建 Service 时通过构造器传入 Mapper。</p>
+<aside>构造器能把必需依赖列清楚，字段可以设为 final。单元测试时也能直接传入替身对象。</aside>
+</details>
+<details>
+<summary><b>18</b> Spring 单例是否线程安全？</summary>
+<p>单例只说明同一个容器中该 Bean 定义通常共享一个实例。多个请求同时改它的成员变量，仍然会发生竞争。</p>
+<aside>Service 可以持有可并发使用的 Mapper 代理。当前用户 ID 应通过参数或请求上下文传递，别存在共享字段里。</aside>
+</details>
+</section>
+<section id="q18"><header>Spring 与 MyBatis<a href="#top">目录　10 / 20</a></header>
+<details>
+<summary><b>19</b> AOP 怎样让事务生效？</summary>
+<p>在常见的代理模式下，调用先经过代理。事务拦截器按传播规则开启或加入事务，调用业务方法，再按结果决定提交或回滚。</p>
+<aside>同一个类里用 this 调另一个方法会绕过代理，内层声明的事务规则不会单独生效。外层已有的事务仍可能有效。</aside>
+</details>
+<details>
+<summary><b>20</b> 加了 @Transactional 为什么没回滚？</summary>
+<p>先查调用有没有经过代理，再看异常是否抛出了事务方法。默认情况下，RuntimeException 和 Error 会触发回滚。</p>
+<aside>受检异常需要按业务配置 rollbackFor。捕获异常后直接返回，拦截器可能按成功提交，之前写入的数据就保留了。</aside>
+</details>
+</section>
+<section id="q20"><header>Spring 与 MyBatis<a href="#top">目录　11 / 20</a></header>
+<details>
+<summary><b>21</b> REQUIRED 和 REQUIRES_NEW 有何区别？</summary>
+<p>REQUIRED 有事务就加入，没有就新建。REQUIRES_NEW 挂起外层事务，创建独立事务，内层提交后外层回滚也撤不掉它。</p>
+<aside>独立写审计日志时要考虑连接池容量。外层占着连接，内层还需要另一条，高并发下可能一直等连接。</aside>
+</details>
+<details>
+<summary><b>22</b> MyBatis 里 #{} 和 ${} 有何区别？</summary>
+<p>#{} 通常生成预编译占位符并绑定值。${} 直接替换 SQL 文本。查询条件中的用户输入优先使用参数绑定。</p>
+<aside>排序列名不能用普通值占位符。把前端传来的排序选项映射到后端预定义列名，排序方向也只允许固定选项。</aside>
+</details>
+</section>
+<section id="q22"><header>MySQL 与索引<a href="#top">目录　12 / 20</a></header>
+<details>
+<summary><b>23</b> InnoDB 为什么常用 B+ 树？</summary>
+<p>内部节点主要存键和子节点指针，一个页能容纳较多分支，树通常较矮。叶子页按键有序连接，适合连续范围扫描。</p>
+<aside>查某用户一周的日志时，可以先定位起点，再沿叶子页顺序读到区间末尾，减少重复定位。</aside>
+</details>
+<details>
+<summary><b>24</b> 什么是回表和覆盖索引？</summary>
+<p>InnoDB 的普通二级索引叶子记录包含主键。查到主键后再去聚簇索引取其他列，叫回表。索引已有查询所需的列，就能覆盖这次查询。</p>
+<aside>假设 id 是主键，二级索引为 (user_id, day)。按用户查 day 和 id 可以被覆盖，额外查备注通常要回表。</aside>
+</details>
+</section>
+<section id="q24"><header>MySQL 与索引<a href="#top">目录　13 / 20</a></header>
+<details>
+<summary><b>25</b> 联合索引的最左前缀怎么理解？</summary>
+<p>索引 (a, b, c) 先按 a 排，a 相同再按 b 排，最后按 c 排。固定 a 和 b 后，就能高效定位 c 的范围。</p>
+<aside>只给 a 和 c 时，通常先定位 a，再筛 c。跳过 b 会限制连续定位，但 c 仍可能用于索引条件下推。</aside>
+</details>
+<details>
+<summary><b>26</b> 慢 SQL 从哪里入手？</summary>
+<p>先确认耗时来自执行、锁等待还是连接排队。针对执行慢的语句，用 EXPLAIN 看访问方式、实际选择的索引和估算扫描行数。</p>
+<aside>命中索引也可能扫描大量记录。对比扫描量和返回量，再检查过滤条件和排序。EXPLAIN ANALYZE 会实际执行语句。</aside>
+</details>
+</section>
+<section id="q26"><header>MySQL 与索引<a href="#top">目录　14 / 20</a></header>
+<details>
+<summary><b>27</b> MVCC 怎么实现一致性读？</summary>
+<p>InnoDB 用事务信息和 undo 日志串起行的历史版本。普通快照读根据 Read View 判断可见性，必要时沿版本链找旧值。</p>
+<aside>读已提交通常每次快照读都建新视图。可重复读通常在首次快照读时建立，后续快照读复用。锁定读有不同规则。</aside>
+</details>
+<details>
+<summary><b>28</b> 乐观锁和悲观锁怎么选？</summary>
+<p>冲突少时可以在更新条件中带上旧版本号，成功后版本加一。冲突多、需要先读后判断时，可以在事务内用 FOR UPDATE 锁定目标。</p>
+<aside>乐观更新影响 0 行，可能是版本变了或数据已删除。先重新读取并判断业务条件，再决定是否重试。</aside>
+</details>
+</section>
+<section id="q28"><header>Redis 与缓存<a href="#top">目录　15 / 20</a></header>
+<details>
+<summary><b>29</b> Redis 为什么能处理很多请求？</summary>
+<p>常见操作主要在内存完成，数据结构针对访问场景优化。I/O 多路复用让服务端可以处理大量连接，常规命令主要串行执行。</p>
+<aside>慢命令会阻塞后续命令。遍历大键空间可以分批 SCAN，注意可能重复返回，消费端要能处理重复项。</aside>
+</details>
+<details>
+<summary><b>30</b> 穿透、击穿和雪崩怎么区分？</summary>
+<p>穿透是频繁查不存在的数据。击穿是热点键失效，大量请求一起回源。雪崩是大量键集中失效或整个缓存不可用。</p>
+<aside>穿透可短期缓存空值，击穿可合并同一键的加载请求，集中失效可打散过期时间。缓存故障还需要限流降级。</aside>
+</details>
+</section>
+<section id="q30"><header>Redis 与缓存<a href="#top">目录　16 / 20</a></header>
+<details>
+<summary><b>31</b> 更新数据库后为什么删缓存？</summary>
+<p>先提交数据库再删缓存，让下次读取重新加载最新值。先删再更新时，读请求可能在写入提交前回填旧值。</p>
+<aside>先提交也存在竞争。读线程提前拿到旧值，等删除后才回填。可用版本校验防旧值覆盖，删除失败要补偿，过期时间用来兜底。</aside>
+</details>
+<details>
+<summary><b>32</b> RDB 和 AOF 怎么选？</summary>
+<p>RDB 保存某一时点的数据快照，适合备份。AOF 记录写操作，恢复时重放，数据丢失窗口和刷盘策略有关。</p>
+<aside>每秒刷盘在异常停机时可能损失最近约一秒的写入。选择时同时评估能接受的数据损失、磁盘开销和恢复时间。</aside>
+</details>
+</section>
+<section id="q32"><header>网络与接口<a href="#top">目录　17 / 20</a></header>
+<details>
+<summary><b>33</b> TCP 为什么需要三次握手？</summary>
+<p>客户端发 SYN，服务端用 SYN 和 ACK 确认并发出自己的初始序列号，客户端再回 ACK。双方由此确认彼此的初始序列号。</p>
+<aside>只有前两步时，服务端无法确认客户端收到自己的序列号。第三步还能减少旧连接请求造成的误建连。</aside>
+</details>
+<details>
+<summary><b>34</b> HTTP 的幂等性是什么意思？</summary>
+<p>同一请求执行多次，对服务端产生的预期效果与执行一次相同。比如把某条记录删除，多次请求后的目标状态都是记录不存在。</p>
+<aside>第一次删除返回 204，第二次返回 404，仍可以幂等。创建类 POST 可以用业务唯一键识别重试。</aside>
+</details>
+</section>
+<section id="q34"><header>网络与接口<a href="#top">目录　18 / 20</a></header>
+<details>
+<summary><b>35</b> TCP 怎么处理粘包？</summary>
+<p>TCP 提供有序字节流，不保留应用消息边界。发送两次，接收端可能一次读完，也可能分成更多次才读全。</p>
+<aside>可以在消息头写正文长度。接收端先读完整头部，再按长度收齐正文，多出来的字节留给下一条消息。</aside>
+</details>
+<details>
+<summary><b>36</b> 接口超时后能直接重试吗？</summary>
+<p>超时只能说明调用方没有及时收到结果。服务端可能已经提交，只是响应丢了。先判断操作是否幂等，再决定是否重试。</p>
+<aside>创建订单时让同一次操作携带稳定的请求号，服务端用唯一约束防重。重试要限制次数并逐步延长间隔。</aside>
+</details>
+</section>
+<section id="q36"><header>OpenGym 项目追问<a href="#top">目录　19 / 20</a></header>
+<details>
+<summary><b>37</b> 同一场训练点两次提交怎么办？</summary>
+<p>completePlanDay 在事务内用 FOR UPDATE 锁住当前用户的有效计划，再查指定日期已完成的训练日。相同训练日已完成就直接返回。</p>
+<aside>第二个请求先等锁，第一个提交后它再检查完成状态。只有事务而没有串行检查时，两次请求可能都读到未完成。</aside>
+</details>
+<details>
+<summary><b>38</b> 填表过程中计划被改了怎么办？</summary>
+<p>提交时按日期和计划模式重新确定训练日，再比对计划名、模式、训练日名称和有序动作 ID。对不上就返回 409，避免把成绩记错动作。</p>
+<aside>这套校验只覆盖参与比较的字段。若要求任何编辑都让旧表单失效，可以额外引入计划版本号。</aside>
+</details>
+</section>
+<section id="q38"><header>OpenGym 项目追问<a href="#top">目录　20 / 20</a></header>
+<details>
+<summary><b>39</b> 验证码为什么用 Redis Lua 校验？</summary>
+<p>VERIFY_SMS 把读取、比对和成功后删除放进同一次脚本执行。两个正确请求同时到达时，先执行的会删除验证码，后一个读不到。</p>
+<aside>输错时扣减剩余次数，用 KEEPTTL 保留原过期时间，次数耗尽就删除。这样反复试错不会延长有效期。</aside>
+</details>
+<details>
+<summary><b>40</b> 短信发送失败为什么不能直接删键？</summary>
+<p>旧请求返回失败时，手机号对应的键可能已经保存了新验证码。项目用 challengeId 标记每次发送，清理脚本只删除标识匹配的那一条。</p>
+<aside>假设 A 超时，冷却结束后 B 发送成功，随后 A 才报错。按手机号直接删除会让 B 失效，比较标识再删除就能保留 B。</aside>
+</details>
+</section>
+
+<script>
+window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details:not([open])').forEach(item => {
+        item.dataset.printOnly = 'true';
+        item.open = true;
+    });
+});
+window.addEventListener('afterprint', () => {
+    document.querySelectorAll('[data-print-only]').forEach(item => {
+        item.open = false;
+        delete item.dataset.printOnly;
+    });
+});
+</script>
+</html>
