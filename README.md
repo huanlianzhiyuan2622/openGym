@@ -29,6 +29,12 @@ Android 7.0 及以上可安装。手机和电脑连接同一可信 Wi-Fi 后，�
 
 安装包输出到 `out/OpenGym-android-debug.apk`。脚本使用当前 Windows 用户目录下的 `.android/opengym-debug.jks` 进行测试签名，覆盖安装时使用同一签名。
 
+## 团课抢课
+
+登录后打开「训练」→「团课抢课」查看场次和我的预约。开抢后每人每场限一个名额，开课前可退课。时间按北京时间显示。
+
+管理员默认为空。在本地 `.env` 中设置 `opengym.course.admin-user-ids=1,2`，将示例数字替换为实际管理员的 `users.id`，重启后即可发布和取消场次。详见[抢课实现、故障恢复和压测](docs/course-seckill.md)。
+
 ## 拍照查器械和动作
 
 登录后打开「训练」→「拍照查器械和动作」。可以拍摄器械正面、铭牌或完整训练姿势，也可以选择已有照片。确认预览后点「开始识别」，从候选动作查看说明或记入训练。
@@ -134,3 +140,24 @@ git push -u origin main
 ```
 
 个人日志及本机 IDE 状态已从 Git 排除，.run 目录包含项目共享运行配置。
+
+## 每日统计与成就
+
+首页从 `GET /api/day?day=YYYY-MM-DD` 的 `statistics` 读取实时统计。当天的自由训练合为一场，计划训练按实际场次累计。容量只计算已记录的重量乘以次数，计时训练单独累计分钟数。
+
+个人主页从 `GET /api/achievements` 读取六项成就。首页和个人主页通过 `GET /api/achievements/unread` 获取提醒，展示后向 `POST /api/achievements/read` 提交编码数组，例如 `["FIRST_WORKOUT"]`。成就在后台按有效记录重算，已解锁的成就永久保留。首次启动自动分批补发，未来日期按服务端自然日生效。
+
+业务事务同时写入 MySQL 发件箱。Redis 6.2 需允许 Streams 消费组及 Lua 脚本，专用流为 `opengym:achievement:events`，消费组为 `achievement-group`。同一环境的实例应连接同一个 MySQL 库和 Redis 库，测试环境需独立隔离。Redis 投递超时自动重试，登录与会话仍依赖 Redis。
+
+消费失败连续达到 5 次后，先查看异常原因，修复后按具体事件编号重新投递。以下更新中的问号代表待重试的事件 ID。
+
+```sql
+SELECT id, user_id, event_type, business_day, last_error
+FROM achievement_outbox WHERE status = 'FAILED';
+
+UPDATE achievement_outbox
+SET status = 'READY', attempts = 0, next_run = NOW(3), last_error = NULL
+WHERE id = ? AND status = 'FAILED';
+```
+
+运行 `mvn test` 验证统计和成就规则。已完成的普通事件及其消费日志保留 30 天，历史补发标记长期保留。

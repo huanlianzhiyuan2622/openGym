@@ -1,7 +1,8 @@
 package com.opengym.service.impl;
 
-import com.opengym.mapper.FoodCatalogMapper;
 import com.opengym.dto.FoodEntryRequest;
+import com.opengym.mapper.FoodCatalogMapper;
+import com.opengym.service.AchievementEventService;
 import com.opengym.service.FoodCatalogService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -16,8 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FoodCatalogServiceImpl implements FoodCatalogService {
     private final FoodCatalogMapper foodCatalogMapper;
+    private final AchievementEventService events;
 
-    public FoodCatalogServiceImpl(FoodCatalogMapper foodCatalogMapper) {
+    public FoodCatalogServiceImpl(
+            FoodCatalogMapper foodCatalogMapper, AchievementEventService events) {
+        this.events = events;
         this.foodCatalogMapper = foodCatalogMapper;
     }
 
@@ -28,7 +32,7 @@ public class FoodCatalogServiceImpl implements FoodCatalogService {
         return foodCatalogMapper.search(q, category, page);
     }
 
-    /** 从食物目录新增或编辑饮食记录，返回保存后的热量汇总。 */
+    /** 从食物目录保存饮食记录并登记成就事件，返回最新热量汇总。 */
     @Transactional
     @Override
     public Map<String, Object> save(long userId, FoodEntryRequest entry) {
@@ -63,6 +67,7 @@ public class FoodCatalogServiceImpl implements FoodCatalogService {
         }
         // 饮食记录与目录关联在同一事务中写入，随后查询该餐和当天的热量汇总。
         foodCatalogMapper.linkCatalog(foodId, entry.catalogId());
+        events.food(userId, day);
         return foodCatalogMapper.totals(userId, entry.meal(), day);
     }
 

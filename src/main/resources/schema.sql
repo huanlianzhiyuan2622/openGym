@@ -53,3 +53,82 @@ CREATE TABLE IF NOT EXISTS user_training_preferences (
     training_experience VARCHAR(12) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS achievements (
+    code VARCHAR(32) PRIMARY KEY,
+    title VARCHAR(40) NOT NULL,
+    description VARCHAR(120) NOT NULL,
+    target INT NOT NULL,
+    icon VARCHAR(24) NOT NULL,
+    sort_order INT NOT NULL
+);
+INSERT INTO achievements (code, title, description, target, icon, sort_order) VALUES
+    ('FIRST_WORKOUT', '初出茅庐', '完成首次训练', 1, 'flag', 1),
+    ('CHECKIN_7', '坚持不懈', '连续签到 7 天', 7, 'calendar', 2),
+    ('CHECKIN_30', '自律达人', '连续签到 30 天', 30, 'star', 3),
+    ('WORKOUT_100', '百炼成钢', '累计训练 100 场', 100, 'medal', 4),
+    ('FOOD_7', '饮食管家', '连续记录饮食 7 天', 7, 'leaf', 5),
+    ('VOLUME_10000', '力量突破', '单场训练容量达到 10000 kg', 10000, 'barbell', 6)
+ON DUPLICATE KEY UPDATE code = achievements.code;
+
+CREATE TABLE IF NOT EXISTS user_achievements (
+    user_id BIGINT NOT NULL,
+    code VARCHAR(32) NOT NULL,
+    progress DECIMAL(30, 6) NOT NULL,
+    unlocked_on DATE,
+    read_at DATETIME,
+    PRIMARY KEY (user_id, code),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (code) REFERENCES achievements(code)
+);
+
+CREATE TABLE IF NOT EXISTS achievement_outbox (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    event_type VARCHAR(32) NOT NULL,
+    bootstrap_user BIGINT UNIQUE,
+    business_day DATE NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'READY',
+    attempts INT NOT NULL DEFAULT 0,
+    next_run DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    last_error VARCHAR(500),
+    finished_at DATETIME,
+    INDEX (status, next_run),
+    INDEX (finished_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS achievement_consume_log (
+    event_id BIGINT PRIMARY KEY,
+    processed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (event_id) REFERENCES achievement_outbox(id) ON DELETE CASCADE
+);
+
+-- 使用 Unix 毫秒时间戳，避免数据库连接时区影响开抢边界。
+CREATE TABLE IF NOT EXISTS course_session (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(80) NOT NULL,
+    coach VARCHAR(80) NOT NULL,
+    location VARCHAR(120) NOT NULL,
+    capacity INT NOT NULL,
+    booked INT NOT NULL DEFAULT 0,
+    opens BIGINT NOT NULL,
+    starts BIGINT NOT NULL,
+    ends BIGINT NOT NULL,
+    cancelled BOOLEAN NOT NULL DEFAULT FALSE,
+    version BIGINT NOT NULL DEFAULT 1,
+    INDEX (ends),
+    CHECK (booked BETWEEN 0 AND capacity)
+);
+
+CREATE TABLE IF NOT EXISTS course_booking (
+    course_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    ticket CHAR(36) NOT NULL UNIQUE,
+    status VARCHAR(20) NOT NULL,
+    booked_at BIGINT NOT NULL,
+    cancelled_at BIGINT,
+    PRIMARY KEY (course_id, user_id),
+    INDEX (user_id, booked_at),
+    FOREIGN KEY (course_id) REFERENCES course_session(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

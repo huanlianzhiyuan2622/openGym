@@ -38,7 +38,7 @@ public class JournalController {
         return "forward:/index.html";
     }
 
-    /** 查询指定日期的打卡、饮食和训练记录，训练记录包含各组明细。 */
+    /** 查询指定日期的打卡、饮食、训练组明细及每日统计。 */
     @GetMapping("/api/day")
     @ResponseBody
     Map<String, Object> day(

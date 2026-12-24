@@ -4,6 +4,8 @@ import static org.springframework.http.HttpStatus.*;
 import com.opengym.dto.TrainingPlanRequest;
 import com.opengym.dto.TrainingSessionRequest;
 import com.opengym.mapper.JournalMapper;
+import com.opengym.service.AchievementEventService;
+import com.opengym.service.DailyStatisticsService;
 import com.opengym.service.JournalService;
 import java.time.LocalDate;
 import java.util.*;
@@ -16,18 +18,27 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class JournalServiceImpl implements JournalService {
     private final JournalMapper journalMapper;
+    private final AchievementEventService events;
+    private final DailyStatisticsService statistics;
 
-    public JournalServiceImpl(JournalMapper journalMapper) {
+    public JournalServiceImpl(
+            JournalMapper journalMapper, AchievementEventService events, DailyStatisticsService statistics) {
+        this.events = events;
+        this.statistics = statistics;
         this.journalMapper = journalMapper;
     }
 
     private static final List<String> MEALS = List.of("早餐", "午餐", "晚餐", "加餐");
 
-    /** 查询指定日期的打卡、饮食和训练记录，训练记录包含各组明细。 */
+    /** 查询指定日期的打卡、饮食、训练组明细及每日统计。 */
     @Transactional(readOnly = true)
     @Override
     public Map<String, Object> day(long userId, LocalDate day) {
-        return journalMapper.day(userId, day);
+        var result = new LinkedHashMap<>(journalMapper.day(userId, day));
+        @SuppressWarnings("unchecked")
+        var foods = (List<Map<String, Object>>) result.get("foods");
+        result.put("statistics", statistics.summarize(userId, day, (boolean) result.get("checked"), foods));
+        return result;
     }
 
     /** 读取健身动作目录，供动作库浏览和训练录入时选择。 */
@@ -186,7 +197,7 @@ public class JournalServiceImpl implements JournalService {
                 .toList();
     }
 
-    /** 提交当天的计划训练，保存实际训练记录，并更新循环计划进度。 */
+    /** 提交当天的计划训练，保存实际训练记录、更新循环进度，并为整场训练登记一次成就事件。 */
     @Transactional
     @Override
     public void completePlanDay(
@@ -244,6 +255,7 @@ public class JournalServiceImpl implements JournalService {
             journalMapper.linkSessionWorkout(sessionId, workoutId);
         }
         if (cycle) journalMapper.completePlanDay(planId, dayId, date);
+        events.workout(userId, date.toString());
     }
 
     /** 取出训练日查询结果中已组装好的动作列表。 */
@@ -354,22 +366,28 @@ public class JournalServiceImpl implements JournalService {
         return journalMapper.history(userId, start, end);
     }
 
-    /** 设置当前用户指定日期的打卡状态。 */
+    /** 设置指定日期的打卡状态，并在同一事务登记签到成就事件。 */
+    @Transactional
     @Override
     public void setChecked(long userId, String day, boolean checked) {
         journalMapper.setChecked(userId, day, checked);
+        events.checkin(userId, day);
     }
 
-    /** 删除当前用户指定日期的一条饮食记录。 */
+    /** 删除指定日期的饮食记录，异步重算未解锁的饮食成就。 */
+    @Transactional
     @Override
     public void deleteFood(long userId, String day, String id) {
         journalMapper.deleteFood(userId, day, id);
+        events.food(userId, day);
     }
 
-    /** 删除当前用户指定日期的一条训练记录。 */
+    /** 删除指定日期的训练记录，异步重算未解锁的训练成就。 */
+    @Transactional
     @Override
     public void deleteWorkout(long userId, String day, String id) {
         journalMapper.deleteWorkout(userId, day, id);
+        events.workout(userId, day);
     }
 
     /** 构造包含待检查字段的 HTTP 400 错误。 */
@@ -392,7 +410,7 @@ public class JournalServiceImpl implements JournalService {
         return value != null && Double.isFinite(value) && value >= 0 && value <= 1000000;
     }
 
-    /** 按克数和每百克热量计算热量，新增或编辑手动录入的饮食记录。 */
+    /** 按克数和每百克热量计算热量，保存手动饮食记录并登记饮食成就事件。 */
     @Transactional
     @Override
     public void saveFood(long userId, MultiValueMap<String, String> p, String day, String id) {
@@ -411,9 +429,10 @@ public class JournalServiceImpl implements JournalService {
             throw new ResponseStatusException(NOT_FOUND);
         // 手动编辑后解除原食物目录关联，记录使用本次提交的食物和热量数据。
         else journalMapper.unlinkCatalog(id);
+        events.food(userId, day);
     }
 
-    /** 按动作类型解析训练表单，新增或编辑一条训练记录。 */
+    /** 按动作类型校验并保存训练记录，登记训练成就事件。 */
     @Transactional
     @Override
     public void saveTraining(long userId, MultiValueMap<String, String> p, String day, String id) {
@@ -436,6 +455,7 @@ public class JournalServiceImpl implements JournalService {
             }
         }
         saveWorkout(userId, day, id, workout(exercise, minutes, sets));
+        events.workout(userId, day);
     }
 
     /** 判断动作是否按时长记录，有氧和等长动作采用此方式。 */

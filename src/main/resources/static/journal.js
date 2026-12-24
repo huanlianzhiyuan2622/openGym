@@ -69,12 +69,13 @@ function workoutLogs(workouts) {
 
 function home() {
   return Promise.all([read('day'), read('planned-training')]).then(
-    ([{foods, workouts, checked}, training]) => {
+    ([{foods, workouts, checked, statistics}, training]) => {
       const logs = workoutLogs(workouts);
       view.innerHTML = `<div class="journal-title journal-split">
       <div><h1>${day === iso(new Date()) ? '今日日志' : '每日日志'}</h1><p>${esc(day)}</p></div>
       <form method="post" action="/check">${hidden()}<button ${checked ? 'class="secondary-button"' : ''} name="value" value="${checked ? 0 : 1}">${checked ? '已签到 · 撤销' : '签到打卡'}</button></form>
     </div>
+      ${dailyCard(statistics)}
       <section id="beginner-equipment-tip" class="beginner-card" aria-labelledby="beginner-equipment-title" hidden>
         <h2 id="beginner-equipment-title">这台器械怎么用？</h2>
         <p>拍下器械正面或铭牌，也可以用「腿举机」或「Leg Press」这样的名称查找动作。</p>
@@ -266,6 +267,7 @@ async function library() {
       matchesExerciseSearch(row, query)
   );
   view.innerHTML = `<div class="journal-title journal-split"><h1>训练</h1><a class="action" href="${url('/plans')}">训练计划</a></div>
+    <section id="courses"></section>
     <section class="journal-search" aria-labelledby="exercise-search-title">
       <h2 id="exercise-search-title">动作搜索</h2>
       <form><input type="hidden" name="day" value="${esc(day)}">
@@ -285,10 +287,15 @@ async function library() {
     </section>`;
   if (location.hash === '#exercise-search') document.querySelector('#exercise-search').focus();
   bindExercisePhotoLookup(rows);
+  mountCourses(document.querySelector('#courses'));
   if (location.hash === '#exercise-photo') document.querySelector('#exercise-photo summary').focus();
 }
 function profile(user) {
   view.innerHTML = `<div class="journal-title"><h1>个人主页</h1></div>
+    <section id="achievement-wall" aria-labelledby="achievements-heading">
+      <h2 id="achievements-heading">我的成就</h2>
+      <p class="journal-note">正在加载成就…</p>
+    </section>
     <section id="account" aria-labelledby="account-title">
       <h2 id="account-title">账号管理</h2>
       <div class="journal-split journal-account"><span>手机号</span><strong id="accountPhone"></strong></div>
@@ -309,6 +316,7 @@ function profile(user) {
       </form>
     </section>`;
   bindAccountPanel(user);
+  loadAchievementWall();
 }
 async function records() {
   const {checked, trained, energy} = await read('history');
@@ -468,6 +476,7 @@ authRequest('me')
     const journalLanding = [home, library, foodView, profile].includes(screen);
     view.classList.toggle('journal-page', journalLanding);
     await screen(user);
+    if (screen === home || screen === profile) showUnlocks();
     if (screen === home && ['#planned-training', '#home-training-title'].includes(location.hash)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }

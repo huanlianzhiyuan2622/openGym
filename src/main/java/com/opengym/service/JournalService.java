@@ -9,7 +9,7 @@ import org.springframework.util.MultiValueMap;
 
 /** 定义健身日志、训练计划和日程管理的业务约定。 */
 public interface JournalService {
-    /** 查询指定日期的打卡、饮食和训练记录，训练记录包含各组明细。 */
+    /** 查询指定日期的打卡、饮食、训练组明细及每日统计。 */
     Map<String, Object> day(long userId, LocalDate day);
 
     /** 读取健身动作目录，供动作库浏览和训练录入时选择。 */
@@ -24,7 +24,7 @@ public interface JournalService {
     /** 按周安排或循环进度计算指定日期的训练内容，并返回完成状态。 */
     Map<String, Object> plannedTraining(long userId, LocalDate date);
 
-    /** 提交当天的计划训练，保存实际训练记录，并更新循环计划进度。 */
+    /** 提交当天的计划训练，保存实际训练记录、更新循环进度，并为整场训练登记一次成就事件。 */
     void completePlanDay(
             long userId, long planId, long dayId, LocalDate date, TrainingSessionRequest request);
 
@@ -52,18 +52,18 @@ public interface JournalService {
     /** 查询覆盖所选月份及所选周的历史记录，供月历和周视图共用。 */
     Map<String, Object> history(long userId, LocalDate day);
 
-    /** 设置当前用户指定日期的打卡状态。 */
+    /** 设置指定日期的打卡状态，并在同一事务登记签到成就事件。 */
     void setChecked(long userId, String day, boolean checked);
 
-    /** 删除当前用户指定日期的一条饮食记录。 */
+    /** 删除指定日期的饮食记录，异步重算未解锁的饮食成就。 */
     void deleteFood(long userId, String day, String id);
 
-    /** 删除当前用户指定日期的一条训练记录。 */
+    /** 删除指定日期的训练记录，异步重算未解锁的训练成就。 */
     void deleteWorkout(long userId, String day, String id);
 
-    /** 按克数和每百克热量计算热量，新增或编辑手动录入的饮食记录。 */
+    /** 按克数和每百克热量计算热量，保存手动饮食记录并登记饮食成就事件。 */
     void saveFood(long userId, MultiValueMap<String, String> p, String day, String id);
 
-    /** 按动作类型解析训练表单，新增或编辑一条训练记录。 */
+    /** 按动作类型校验并保存训练记录，登记训练成就事件。 */
     void saveTraining(long userId, MultiValueMap<String, String> p, String day, String id);
 }
