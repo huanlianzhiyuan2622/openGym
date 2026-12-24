@@ -163,6 +163,15 @@ public class ExercisePhotoService {
         throw new ResponseStatusException(BAD_REQUEST, "照片尺寸过大，请重新选择。");
     }
 
-    private record Entry(long id, String name, String gear) {}
-    public record Match(String kind, String equipment, List<Long> exerciseIds) {}
+    private record Entry(
+            long id,
+            String name,
+            String gear
+    ) {}
+
+    public record Match(
+            String kind,
+            String equipment,
+            List<Long> exerciseIds
+    ) {}
 }

@@ -95,6 +95,12 @@ public interface FoodCatalogMapper {
     void upsertSeeds(@Param("seeds") List<CatalogSeed> seeds);
 
     record CatalogSeed(
-            int id, String name, String category, String aliases,
-            double density, String image, String sourceDescription) {}
+            int id,
+            String name,
+            String category,
+            String aliases,
+            double density,
+            String image,
+            String sourceDescription
+    ) {}
 }

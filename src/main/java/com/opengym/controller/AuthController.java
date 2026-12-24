@@ -18,9 +18,22 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    public record Credentials(String phone, String code, String password) {}
-    public record Account(long id, String phone, boolean hasPassword, String trainingExperience) {}
-    public record TrainingPreference(String trainingExperience) {}
+    public record Credentials(
+            String phone,
+            String code,
+            String password
+    ) {}
+
+    public record Account(
+            long id,
+            String phone,
+            boolean hasPassword,
+            String trainingExperience
+    ) {}
+
+    public record TrainingPreference(
+            String trainingExperience
+    ) {}
 
     private final AuthService auth;
     private final boolean secureCookie;

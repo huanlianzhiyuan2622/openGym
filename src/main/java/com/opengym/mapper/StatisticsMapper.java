@@ -8,7 +8,14 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface StatisticsMapper {
-    record Session(LocalDate day, int exercises, int groups, long reps, BigDecimal volume, BigDecimal minutes) {}
+    record Session(
+            LocalDate day,
+            int exercises,
+            int groups,
+            long reps,
+            BigDecimal volume,
+            BigDecimal minutes
+    ) {}
 
     /** 日期和场次共同分组，空场次编号使当日所有自由动作归为一场。先汇总每个动作以免时长重复。 */
     @Select("""

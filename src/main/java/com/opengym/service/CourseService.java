@@ -5,10 +5,32 @@ import com.opengym.mapper.CourseMapper.Session;
 import java.util.List;
 
 public interface CourseService {
-    record Draft(String name, String coach, String location, int capacity, long opens, long starts, long ends) {}
-    record Result(String ticket, String status) {}
-    record Card(Session course, int remaining, Result booking) {}
-    record Board(boolean admin, long now, List<Card> courses) {}
+    record Draft(
+            String name,
+            String coach,
+            String location,
+            int capacity,
+            long opens,
+            long starts,
+            long ends
+    ) {}
+
+    record Result(
+            String ticket,
+            String status
+    ) {}
+
+    record Card(
+            Session course,
+            int remaining,
+            Result booking
+    ) {}
+
+    record Board(
+            boolean admin,
+            long now,
+            List<Card> courses
+    ) {}
 
     /** 列出未结束场次、实时余量和本人占位状态。 */
     Board list(long user);

@@ -129,9 +129,16 @@ public class JournalServiceImpl implements JournalService {
         existingDayIds.forEach(journalMapper::archivePlanDay);
     }
 
-    private record CycleDay(Map<String, Object> day, boolean completed) {}
+    private record CycleDay(
+            Map<String, Object> day,
+            boolean completed
+    ) {}
 
-    private record Workout(String name, Double minutes, List<TrainingSessionRequest.Set> sets) {}
+    private record Workout(
+            String name,
+            Double minutes,
+            List<TrainingSessionRequest.Set> sets
+    ) {}
 
     /** 根据最近一次完成记录推算循环计划在指定日期应显示的训练日。 */
     private CycleDay cycleDay(Object planId, List<Map<String, Object>> days, LocalDate date) {

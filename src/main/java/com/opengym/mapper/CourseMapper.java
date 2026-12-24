@@ -5,10 +5,27 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 public interface CourseMapper {
-    record Session(long id, String name, String coach, String location, int capacity, int booked,
-                   long opens, long starts, long ends, boolean cancelled, long version) {}
+    record Session(
+            long id,
+            String name,
+            String coach,
+            String location,
+            int capacity,
+            int booked,
+            long opens,
+            long starts,
+            long ends,
+            boolean cancelled,
+            long version
+    ) {}
 
-    record Booking(long courseId, long userId, String ticket, String status, long bookedAt) {}
+    record Booking(
+            long courseId,
+            long userId,
+            String ticket,
+            String status,
+            long bookedAt
+    ) {}
 
     String FIELDS = "SELECT course_id, user_id, ticket, status, booked_at FROM course_booking ";
 
@@ -33,9 +50,21 @@ public interface CourseMapper {
     @Select(FIELDS + "WHERE course_id = #{id}")
     List<Booking> roster(long id);
 
-    record History(long id, String name, String coach, String location, int capacity, int booked,
-                   long opens, long starts, long ends, boolean cancelled, long version,
-                   String ticket, String status) {
+    record History(
+            long id,
+            String name,
+            String coach,
+            String location,
+            int capacity,
+            int booked,
+            long opens,
+            long starts,
+            long ends,
+            boolean cancelled,
+            long version,
+            String ticket,
+            String status
+    ) {
         public Session course() {
             return new Session(id, name, coach, location, capacity, booked, opens, starts, ends, cancelled, version);
         }

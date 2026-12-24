@@ -10,7 +10,12 @@ import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface UserMapper {
-    record User(long id, String phone, String passwordHash, String trainingExperience) {}
+    record User(
+            long id,
+            String phone,
+            String passwordHash,
+            String trainingExperience
+    ) {}
 
     String SELECT_USER = """
             SELECT u.id, u.phone, u.password_hash, p.training_experience

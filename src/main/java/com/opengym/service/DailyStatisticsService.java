@@ -17,9 +17,17 @@ public class DailyStatisticsService {
     }
 
     public record Summary(
-            boolean checked, int checkinStreak, int workoutSessions, int exerciseCount,
-            int totalSets, long totalReps, BigDecimal totalVolumeKg, BigDecimal timedMinutes,
-            BigDecimal totalCalories, boolean hasFoodRecords) {}
+            boolean checked,
+            int checkinStreak,
+            int workoutSessions,
+            int exerciseCount,
+            int totalSets,
+            long totalReps,
+            BigDecimal totalVolumeKg,
+            BigDecimal timedMinutes,
+            BigDecimal totalCalories,
+            boolean hasFoodRecords
+    ) {}
 
     /** 使用日志所在事务的同一快照，未签到的日期连续天数为零。 */
     public Summary summarize(long userId, LocalDate day, boolean checked, List<Map<String, Object>> foods) {

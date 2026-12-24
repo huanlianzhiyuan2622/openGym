@@ -19,11 +19,31 @@ public class AchievementService {
         this.statisticsMapper = statisticsMapper;
     }
 
-    public record Badge(String code, String title, String description, int target, String icon,
-                        BigDecimal progress, LocalDate unlockedOn) {}
-    public record Wall(int unlocked, int total, List<Badge> items) {}
-    private record Event(long userId, String type) {}
-    record Result(BigDecimal progress, LocalDate date) {}
+    public record Badge(
+            String code,
+            String title,
+            String description,
+            int target,
+            String icon,
+            BigDecimal progress,
+            LocalDate unlockedOn
+    ) {}
+
+    public record Wall(
+            int unlocked,
+            int total,
+            List<Badge> items
+    ) {}
+
+    private record Event(
+            long userId,
+            String type
+    ) {}
+
+    record Result(
+            BigDecimal progress,
+            LocalDate date
+    ) {}
 
     /** 加载完整成就墙或未读列表，新用户尚未重算时仍可看到所有目标。 */
     public Wall wall(long userId, boolean unreadOnly) {
